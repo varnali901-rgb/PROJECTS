@@ -1,0 +1,163 @@
+
+import streamlit as st
+import re
+
+# -------------------------------
+# PAGE CONFIGURATION
+# -------------------------------
+
+st.set_page_config(
+    page_title="Question Difficulty Analyzer",
+    page_icon="📊",
+    layout="wide"
+)
+
+# -------------------------------
+# APPLICATION TITLE
+# -------------------------------
+
+st.title("📊 Question Difficulty Analyzer")
+
+st.write(
+    "An intelligent platform that estimates "
+    "the complexity of academic questions."
+)
+
+st.divider()
+
+# -------------------------------
+# DIFFICULTY ANALYSIS FUNCTION
+# -------------------------------
+
+def analyze_question(question):
+
+    score = 15
+    reasons = []
+
+    words = question.lower().split()
+
+    # Factor 1: Question length
+    if len(words) >= 25:
+        score += 10
+        reasons.append("The question contains substantial text.")
+
+    if len(words) >= 50:
+        score += 10
+        reasons.append("The question is relatively lengthy.")
+
+    # Factor 2: Command words
+    if any(word in words for word in ["explain", "describe"]):
+        score += 8
+        reasons.append("Requires conceptual understanding.")
+
+    if any(word in words for word in ["calculate", "determine"]):
+        score += 10
+        reasons.append("Requires calculations or application.")
+
+    if any(word in words for word in ["derive", "prove"]):
+        score += 20
+        reasons.append("Requires mathematical reasoning or proof.")
+
+    if any(word in words for word in ["analyse", "evaluate", "compare"]):
+        score += 15
+        reasons.append("Requires analytical thinking.")
+
+    # Factor 3: Mathematical expressions
+    if re.search(r"[=+\-*/^]", question):
+        score += 10
+        reasons.append("Contains mathematical expressions or operators.")
+
+    # Factor 4: Multiple instructions
+    if " and " in question.lower():
+        score += 5
+        reasons.append("May involve multiple tasks.")
+
+    # Keep score within 0–100
+    score = min(score, 100)
+
+    # Difficulty classification
+    if score < 25:
+        level = "Very Easy"
+    elif score < 40:
+        level = "Easy"
+    elif score < 60:
+        level = "Moderate"
+    elif score < 80:
+        level = "Difficult"
+    else:
+        level = "Very Difficult"
+
+    return score, level, reasons
+
+
+# -------------------------------
+# QUESTION INPUT
+# -------------------------------
+
+st.subheader("Analyze a Question")
+
+subject = st.selectbox(
+    "Select Subject",
+    ["Mathematics", "Physics", "Chemistry", "Biology"]
+)
+
+question = st.text_area(
+    "Enter your question:",
+    placeholder="Type or paste your question here..."
+)
+
+# -------------------------------
+# ANALYSIS
+# -------------------------------
+
+if st.button("Analyze Question", type="primary"):
+
+    if not question.strip():
+
+        st.warning("Please enter a question first.")
+
+    else:
+
+        score, level, reasons = analyze_question(question)
+
+        st.divider()
+
+        st.subheader("Analysis Results")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.metric("Complexity Score", f"{score}/100")
+
+        with col2:
+            st.metric("Estimated Difficulty", level)
+
+        st.progress(score / 100)
+
+        st.write("**Subject:**", subject)
+
+        st.write("### Why was this score assigned?")
+
+        if reasons:
+            for reason in reasons:
+                st.write("•", reason)
+        else:
+            st.write(
+                "The question contains relatively few "
+                "complexity indicators."
+            )
+
+        st.info(
+            "This is a preliminary rule-based estimate, "
+            "not a validated measure of actual student difficulty."
+        )
+
+# -------------------------------
+# FOOTER
+# -------------------------------
+
+st.divider()
+
+st.caption(
+    "Question Difficulty Analyzer | Version 1.1"
+)
