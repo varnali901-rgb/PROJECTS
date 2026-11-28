@@ -81,7 +81,7 @@ if st.button("Analyze Question", type="primary"):
     else:
 
         level = analyze_question(question)
-        level = analyze_question(question)
+       
 
 st.divider()
 
