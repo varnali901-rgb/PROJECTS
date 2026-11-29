@@ -68,6 +68,7 @@ question = st.text_area(
     placeholder="Type or paste your question here..."
 )
 
+
 # -------------------------------
 # ANALYSIS
 # -------------------------------
@@ -81,26 +82,25 @@ if st.button("Analyze Question", type="primary"):
     else:
 
         level = analyze_question(question)
-        level = analyze_question(question)
 
-st.divider()
+        st.divider()
 
-st.subheader("Analysis Results")
+        st.subheader("Analysis Results")
 
-col1, col2 = st.columns(2)
+        col1, col2 = st.columns(2)
 
-with col1:
-    st.metric("Estimated Difficulty", level)
+        with col1:
+            st.metric("Estimated Difficulty", level)
 
-with col2:
-    st.metric("Subject", subject)
+        with col2:
+            st.metric("Subject", subject)
 
-st.write("### How was the difficulty predicted?")
+        st.write("### How was the difficulty predicted?")
 
-st.info(
-    "This prediction was generated using a "
-    "Machine Learning model trained on question text."
-)
+        st.info(
+            "This prediction was generated using a "
+            "Machine Learning model trained on question text."
+        )
 
         
 # -------------------------------
